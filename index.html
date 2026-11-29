@@ -178,8 +178,11 @@ input.order.need { border-color: var(--warn); background: var(--warn-soft); font
 .fx-stand { width: 90px; height: 16px; background: #1b2a25; }
 .fx-foot { width: 190px; height: 8px; background: #1b2a25; border-radius: 4px; }
 .fx-skip { position: absolute; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #cfe; font-size: 12px; opacity: .65; }
+.readable { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.readable ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+.readable li b { color: var(--ink); font-weight: 500; }
+#fillStep { border-top: 2px dashed var(--line); padding-top: 22px; }
 .fill-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-#fillStep h2 .n { font-family: var(--font-body); }
 .st { font-size: 12px; border-radius: 99px; padding: 1px 8px; background: var(--idle-soft); color: var(--muted); white-space: nowrap; }
 .st.ok { background: var(--accent-soft); color: var(--accent); }
 .st.warn { background: var(--warn-soft); color: var(--warn); }
@@ -198,12 +201,21 @@ summary { cursor: pointer; font-weight: 700; }
   </header>
 
   <section class="step">
-    <h2><span class="n">1</span>放入檔案</h2>
+    <h2><span class="n">1</span>放入資料</h2>
+    <div class="readable">
+      <b>可以讀的檔案</b>
+      <ul>
+        <li><b>食材清單</b>（Excel .xlsx）：第一列有「名稱」和「克／重量／數量」，每個工作表是一個類別。</li>
+        <li><b>標準食譜</b>（Word .docx）：每道菜有「品名、數量」表格，會依人份換算、相同食材加總。</li>
+        <li><b>已叫貨的材料單</b>（Word 或 Excel）：檔名有「叫貨、日餐、材料單、送貨、已叫、刪」，或欄位有「叫貨項目、送貨量」。會從需要的量扣掉。</li>
+      </ul>
+      <span class="hint">空白的叫菜單不要放這裡，放到最下面的「4 填叫菜單」。</span>
+    </div>
     <div class="drop" id="drop">
       <strong>把檔案拖到這裡</strong>
       <label class="btn primary" for="file" tabindex="0" id="pick">選擇檔案</label>
       <input type="file" id="file" accept=".xlsx,.xls,.docx" multiple hidden>
-      <span class="hint">可以放 Excel 食材清單（.xlsx）或 Word 標準食譜（.docx），一次放多個也行。之後再放的檔案會加進來，不會蓋掉原本的。</span>
+      <span class="hint">一次放多個也行。之後再放的檔案會加進來，不會蓋掉原本的。</span>
     </div>
     <div class="loaded" id="loaded"></div>
   </section>
@@ -226,36 +238,6 @@ summary { cursor: pointer; font-weight: 700; }
     <div id="panel"></div>
   </section>
 
-  <section class="step" id="fillStep">
-    <h2><span class="n">＋</span>自動填叫菜單</h2>
-    <p class="hint">把空白的叫菜單（Word .docx 或 Excel .xlsx）放進來，程式會照上面算好的「還要叫的量」把數量那一欄填好，再下載回去。沒填進叫菜單、但還要叫的，可以另外下載「未叫品項」Excel。</p>
-    <div class="drop" id="fillDrop">
-      <strong>把叫菜單拖到這裡</strong>
-      <label class="btn" for="formFile" tabindex="0" id="formPick">選擇叫菜單</label>
-      <input type="file" id="formFile" accept=".docx,.xlsx" hidden>
-      <span class="hint" id="formName">還沒放叫菜單。</span>
-    </div>
-    <div class="settings" role="radiogroup" aria-label="要填哪些類別">
-      <span>要填：</span>
-      <label for="fsAll"><input type="radio" name="fillScope" id="fsAll" value="all"> 全部</label>
-      <label for="fsBake"><input type="radio" name="fillScope" id="fsBake" value="bake"> 只填烘焙</label>
-      <label for="fsVeg"><input type="radio" name="fillScope" id="fsVeg" value="veg"> 只填菜商（烘焙以外）</label>
-      <label for="fsCustom"><input type="radio" name="fillScope" id="fsCustom" value="custom"> 自己選類別</label>
-    </div>
-    <div class="settings" id="fillCats"></div>
-    <div class="settings">
-      <label for="fillWu">重量寫成
-        <select id="fillWu"><option value="斤兩">幾斤幾兩</option><option value="克">克</option><option value="公斤">公斤</option><option value="台斤">台斤</option></select>
-      </label>
-      <label for="fillClear"><input type="checkbox" id="fillClear"> 表上這次不用叫的品項，把原本的數量清掉</label>
-    </div>
-    <div class="fill-actions">
-      <button id="fillGo" class="primary">下載填好的叫菜單</button>
-      <button id="unorderedGo">下載未叫品項 Excel</button>
-      <span class="hint" id="fillCount"></span>
-    </div>
-    <div id="fillPreview"></div>
-  </section>
 
   <div id="fx" hidden aria-hidden="true"></div>
 
@@ -290,6 +272,37 @@ summary { cursor: pointer; font-weight: 700; }
       <div><button id="template">下載範本 Excel</button></div>
     </div>
   </details>
+
+  <section class="step" id="fillStep">
+    <h2><span class="n">4</span>填叫菜單</h2>
+    <p class="hint">最後一步：把空白的叫菜單（Word .docx 或 Excel .xlsx）放進來，程式會照上面算好的「還要叫的量」把數量那一欄填好，再下載回去。沒填進叫菜單、但還要叫的，可以另外下載「未叫品項」Excel。</p>
+    <div class="drop" id="fillDrop">
+      <strong>把叫菜單拖到這裡</strong>
+      <label class="btn" for="formFile" tabindex="0" id="formPick">選擇叫菜單</label>
+      <input type="file" id="formFile" accept=".docx,.xlsx" hidden>
+      <span class="hint" id="formName">還沒放叫菜單。</span>
+    </div>
+    <div class="settings" role="radiogroup" aria-label="要填哪些類別">
+      <span>要填：</span>
+      <label for="fsAll"><input type="radio" name="fillScope" id="fsAll" value="all"> 全部</label>
+      <label for="fsBake"><input type="radio" name="fillScope" id="fsBake" value="bake"> 只填烘焙</label>
+      <label for="fsVeg"><input type="radio" name="fillScope" id="fsVeg" value="veg"> 只填菜商（烘焙以外）</label>
+      <label for="fsCustom"><input type="radio" name="fillScope" id="fsCustom" value="custom"> 自己選類別</label>
+    </div>
+    <div class="settings" id="fillCats"></div>
+    <div class="settings">
+      <label for="fillWu">重量寫成
+        <select id="fillWu"><option value="斤兩">幾斤幾兩</option><option value="克">克</option><option value="公斤">公斤</option><option value="台斤">台斤</option></select>
+      </label>
+      <label for="fillClear"><input type="checkbox" id="fillClear"> 表上這次不用叫的品項，把原本的數量清掉</label>
+    </div>
+    <div class="fill-actions">
+      <button id="fillGo" class="primary">下載填好的叫菜單</button>
+      <button id="unorderedGo">下載未叫品項 Excel</button>
+      <span class="hint" id="fillCount"></span>
+    </div>
+    <div id="fillPreview"></div>
+  </section>
 
   <div class="bar">
     <div class="info">
@@ -1672,14 +1685,16 @@ summary { cursor: pointer; font-weight: 700; }
       + '，未叫品項 ' + left + ' 樣';
     var warn = !only.length ? '<div class="notice">' + (fillScope === 'bake' ? '目前沒有烘焙類別（類別名稱要有「烘焙、西點、甜點、麵包、蛋糕」其中一個）。' : '這次沒有選到任何類別。') + '</div>' : '';
     var keep = wu; wu = fillWu;
-    var body = plan.rows.map(function (x) {
+    var rank = { '已填': 0, '已叫夠': 1, '不叫': 1, '待填': 2, '不在這次範圍': 3, '這次不用叫': 4 };
+    var sorted = plan.rows.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return (rank[a.x.status] - rank[b.x.status]) || a.i - b.i; }).map(function (o) { return o.x; });
+    var body = sorted.map(function (x) {
       var cls = x.status === '已填' ? 'ok' : x.status === '待填' ? 'warn' : '';
       return '<tr data-name="' + esc(x.it.name) + '"><td class="l">' + esc(x.it.name) + (x.it.spec ? '<span class="unit">（' + esc(x.it.spec) + '）</span>' : '') + '</td>'
         + '<td class="num total">' + esc(x.text || (x.status === '已填' ? '' : fillClear || !x.it.old ? '' : x.it.old + '（保留原本的）')) + '</td>'
         + '<td class="l"><span class="st ' + cls + '">' + esc(x.status === '待填' ? '啊吧啊算不出來' : x.status) + '</span>' + (x.g && x.g.name !== x.it.name ? ' <span class="unit">對到「' + esc(x.g.name) + '」</span>' : '') + '</td></tr>';
     }).join('');
     wu = keep;
-    $('fillPreview').innerHTML = warn + '<div class="table-box"><table><thead><tr><th class="l">叫菜單上的品項</th><th>會填入</th><th class="l">狀態</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+    $('fillPreview').innerHTML = warn + '<p class="hint">填得到的排在上面，填不到的排在下面；下載的叫菜單還是照原本的順序。</p><div class="table-box"><table><thead><tr><th class="l">叫菜單上的品項</th><th>會填入</th><th class="l">狀態</th></tr></thead><tbody>' + body + '</tbody></table></div>';
   }
   function b64(buf) { var u = new Uint8Array(buf), s = '', k = 0x8000; for (var i = 0; i < u.length; i += k) s += String.fromCharCode.apply(null, u.subarray(i, i + k)); return btoa(s); }
   function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
