@@ -266,7 +266,7 @@ summary { cursor: pointer; font-weight: 700; }
         <li><b>需要的材料 和 已叫貨的材料</b>：程式會自動判斷每個檔案是哪一種。食譜和食材清單是「需要的」；檔名有「叫貨、日餐、材料單、送貨、已叫、刪」，或表格裡有「叫貨項目、送貨量」欄位的，是「已叫貨的」。判斷錯了可以在該分頁用「這是已叫貨的材料」的勾勾改。</li>
         <li><b>自動加減</b>：需要的量（含損耗）減掉已叫的量，合併總表顯示還要叫多少；叫夠了顯示「不用叫（已叫夠）」。已叫的寫「1包」而備註有「500克/包」時，會換算成克來比；毫升和克當成一樣。單位真的比不了的會標出來。</li>
         <li><b>連下次一起叫</b>：已叫的量達到需要量 1.8 倍以上的，會列在「連下次一起叫」分頁，下載的 Excel 也有一張同名工作表（需要量、叫的量、倍數、多出來的量）。</li>
-        <li><b>自動填叫菜單</b>：在「自動填叫菜單」放空白的叫菜單，選要填全部、只填烘焙商的商品，或只填菜商的商品（每樣商品屬於哪一家會自動判斷，判斷錯的在表格裡按一下「廠商」就能換）。程式用合併總表扣掉已叫貨之後的量填進數量欄；品名後面寫了包裝（例如「砂糖（500克/包）」）會換算成幾包。表上沒有、或不在這次範圍、但還要叫的，按「下載未叫品項 Excel」另外下載，格式跟一般的叫貨單一樣。Excel 叫菜單填好後格式（顏色、框線）可能會簡化，Word 的會保留原樣。</li>
+        <li><b>自動填叫菜單</b>：在「自動填叫菜單」放空白的叫菜單，選要填全部、只填烘焙商的商品，或只填菜商的商品（每樣商品屬於哪一家會自動判斷，判斷錯的在表格裡按一下「廠商」就能換）。程式用合併總表扣掉已叫貨之後的量填進數量欄；表上沒有的品項會把名稱和數量寫進空白的列，空白列不夠會自動加列並接著編號；品名後面寫了包裝（例如「砂糖（500克/包）」）會換算成幾包。表上沒有、或不在這次範圍、但還要叫的，按「下載未叫品項 Excel」另外下載，格式跟一般的叫貨單一樣。Excel 叫菜單填好後格式（顏色、框線）可能會簡化，Word 的會保留原樣。</li>
         <li><b>待填</b>：沒辦法自動算的食材會集中列在「待填」分頁，標出是哪個類別，可以直接在那裡填。下載的 Excel 也會有一張「待填」工作表。</li>
         <li><b>勾選</b>：每一列前面的勾勾代表「要叫」。沒勾的不會出現在下載的 Excel 和複製的文字裡。合併總表也可以勾，會把所有類別裡同名的一起勾或取消。取消過的食材會記住，下次自動不勾。</li>
         <li><b>合併總表</b>：把各類別名稱相同的食材加在一起，後面標出每個類別各多少。單位不同的不會硬加。</li>
@@ -278,7 +278,7 @@ summary { cursor: pointer; font-weight: 700; }
 
   <section class="step" id="fillStep">
     <h2><span class="n">4</span>填叫菜單</h2>
-    <p class="hint">最後一步：把空白的叫菜單（Word .docx 或 Excel .xlsx）放進來，程式會照上面算好的「還要叫的量」把數量那一欄填好，再下載回去。沒填進叫菜單、但還要叫的，可以另外下載「未叫品項」Excel。</p>
+    <p class="hint">最後一步：把空白的叫菜單（Word .docx 或 Excel .xlsx）放進來，程式會照上面算好的「還要叫的量」填好：表上已經有的品項填數量，表上沒有的品項把名稱和數量寫進空白的列，再下載回去。沒填進叫菜單、但還要叫的，可以另外下載「未叫品項」Excel。</p>
     <div class="drop" id="fillDrop">
       <strong>把叫菜單拖到這裡</strong>
       <label class="btn" for="formFile" tabindex="0" id="formPick">選擇叫菜單</label>
@@ -296,6 +296,7 @@ summary { cursor: pointer; font-weight: 700; }
       <label for="fillWu">重量寫成
         <select id="fillWu"><option value="斤兩">幾斤幾兩</option><option value="克">克</option><option value="公斤">公斤</option><option value="台斤">台斤</option></select>
       </label>
+      <label for="fillAdd"><input type="checkbox" id="fillAdd"> 表上沒有、但要叫的品項，把名稱和數量寫進空白的列（不夠會自動加列）</label>
       <label for="fillClear"><input type="checkbox" id="fillClear"> 表上這次沒填的品項，把原本的數量清掉</label>
     </div>
     <div class="fill-actions">
@@ -332,7 +333,7 @@ summary { cursor: pointer; font-weight: 700; }
     ] }
   ];
   var CN = { '半': 0.5, '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
-  var K = { form: 'order-calc-form-v1', fillScope: 'order-calc-fillscope-v1', vendor: 'order-calc-vendor-v1', fillWu: 'order-calc-fillwu-v1', fillClear: 'order-calc-fillclear-v1', fx: 'order-calc-fx-v1', alias: 'order-calc-alias-v1', sort: 'order-calc-sort-v3', rate: 'order-calc-rates-v2', def: 'order-calc-default-v2', skip: 'order-calc-skip-v3', wu: 'order-calc-wu-v3', state: 'order-calc-state-v3' };
+  var K = { form: 'order-calc-form-v1', fillScope: 'order-calc-fillscope-v1', vendor: 'order-calc-vendor-v1', fillWu: 'order-calc-fillwu-v1', fillClear: 'order-calc-fillclear-v1', fillAdd: 'order-calc-filladd-v1', fx: 'order-calc-fx-v1', alias: 'order-calc-alias-v1', sort: 'order-calc-sort-v3', rate: 'order-calc-rates-v2', def: 'order-calc-default-v2', skip: 'order-calc-skip-v3', wu: 'order-calc-wu-v3', state: 'order-calc-state-v3' };
   var $ = function (id) { return document.getElementById(id); };
   function lsGet(k, fb) { try { var v = localStorage.getItem(k); return v == null ? fb : JSON.parse(v); } catch (e) { return fb; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1501,7 +1502,7 @@ summary { cursor: pointer; font-weight: 700; }
   // ---------- auto-fill an order form ----------
   var W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
   var form = null, formErr = '';
-  var fillScope = lsGet(K.fillScope, 'all'), vendorOv = lsGet(K.vendor, {}) || {}, fillWu = lsGet(K.fillWu, '斤兩'), fillClear = !!lsGet(K.fillClear, false);
+  var fillScope = lsGet(K.fillScope, 'all'), vendorOv = lsGet(K.vendor, {}) || {}, fillWu = lsGet(K.fillWu, '斤兩'), fillClear = !!lsGet(K.fillClear, false), fillAdd = lsGet(K.fillAdd, true) !== false;
   if (['all', 'bake', 'veg'].indexOf(fillScope) < 0) fillScope = 'all';
   if (['斤兩', '克', '公斤', '台斤'].indexOf(fillWu) < 0) fillWu = '斤兩';
   // Which supplier a product comes from: the baking supplier, or the produce vendor (vegetables, meat, seafood, seasonings).
@@ -1527,7 +1528,8 @@ summary { cursor: pointer; font-weight: 700; }
       if (cq < 0) hd.forEach(function (c, j) { if (cq < 0 && j !== cn && c.indexOf(k) >= 0 && !(k === '重量' && /總重量/.test(c) && hd.length > 3)) cq = j; });
     });
     hd.forEach(function (c, j) { if (j !== cn && j !== cq && /總重量|規格/.test(c)) cw = j; });
-    return cn >= 0 && cq >= 0 ? { cn: cn, cq: cq, cw: cw } : null;
+    var num = cn > 0 && (hd[0] === '' || /編號|項次|序號|^no\.?$/i.test(hd[0])) ? 0 : -1;
+    return cn >= 0 && cq >= 0 ? { cn: cn, cq: cq, cw: cw, num: num } : null;
   }
   // Word: every row of every order table, in document order, with the cell that takes the amount.
   function docxXml(buf) {
@@ -1548,9 +1550,10 @@ summary { cursor: pointer; font-weight: 700; }
           var tcs = kids(tr).filter(function (x) { return x.localName === 'tc'; }), txt = tcs.map(function (tc) { return text(directText(tc)); });
           if (!cols) { if (ti < 6) cols = headerCols(txt); return; }
           var nm = txt[cols.cn] || '';
-          if (!cleanName(nm) || !tcs[cols.cq]) return;
-          var it = formItem(nm, cols.cw >= 0 ? txt[cols.cw] : '');
-          it.cell = tcs[cols.cq]; it.nameCell = tcs[cols.cn]; it.old = txt[cols.cq] || '';
+          if (!tcs[cols.cq] || !tcs[cols.cn]) return;
+          var it = cleanName(nm) ? formItem(nm, cols.cw >= 0 ? txt[cols.cw] : '') : { name: '', spec: '', blank: true };
+          it.cell = tcs[cols.cq]; it.nameCell = tcs[cols.cn]; it.old = txt[cols.cq] || ''; it.tr = tr; it.cols = cols;
+          it.numCell = cols.num >= 0 ? tcs[cols.num] : null; it.numText = cols.num >= 0 ? txt[cols.num] : '';
           out.push(it);
         });
       });
@@ -1578,9 +1581,9 @@ summary { cursor: pointer; font-weight: 700; }
       aoa.forEach(function (row, ri) {
         if (!cols) { if (ri < 10) cols = headerCols(row); return; }
         var nm = row[cols.cn] || '';
-        if (!cleanName(nm)) return;
-        var it = formItem(nm, cols.cw >= 0 ? row[cols.cw] : '');
-        it.sheet = sn; it.addr = XLSX.utils.encode_cell({ r: rg.s.r + ri, c: rg.s.c + cols.cq }); it.old = text(row[cols.cq]);
+        var it = cleanName(nm) ? formItem(nm, cols.cw >= 0 ? row[cols.cw] : '') : { name: '', spec: '', blank: true };
+        it.sheet = sn; it.r = rg.s.r + ri; it.cName = rg.s.c + cols.cn; it.cQty = rg.s.c + cols.cq; it.cNum = cols.num >= 0 ? rg.s.c + cols.num : -1;
+        it.addr = XLSX.utils.encode_cell({ r: it.r, c: it.cQty }); it.old = text(row[cols.cq]); it.numText = cols.num >= 0 ? text(row[cols.num]) : '';
         out.push(it);
       });
     });
@@ -1621,13 +1624,23 @@ summary { cursor: pointer; font-weight: 700; }
         if (v.status === '已填' && state.mergedOv['k:' + g.name]) v.text = state.mergedOv['k:' + g.name];
         base.status = v.status; base.text = v.text; return base;
       });
-      return { rows: rows };
+      var onForm = {}, extra = [];
+      rows.forEach(function (x) { if (x.g) onForm['k:' + x.g.name] = true; });
+      if (fillAdd) mergedRows(false).forEach(function (g) {
+        var vd = vendorOf(g.name);
+        if (onForm['k:' + g.name] || (fillScope !== 'all' && fillScope !== vd)) return;
+        var v = fillValue(g, '');
+        if (v.status !== '已填') return;
+        if (state.mergedOv['k:' + g.name]) v.text = state.mergedOv['k:' + g.name];
+        extra.push({ it: { name: g.name, spec: '' }, g: g, vname: g.name, vendor: vd, status: '新增', text: v.text });
+      });
+      return { rows: rows, extra: extra };
     } finally { wu = keepWu; }
   }
   // Runs fn with the items the form already covers taken out, so the regular export lists only what is left to order.
   function withUnordered(fn) {
     var plan = fillPlan(), done = {}, off = [], ov = state.mergedOv, ov2 = {};
-    if (plan) plan.rows.forEach(function (x) { if (x.g && x.status !== '待填' && x.status !== '不在這次範圍') done['k:' + x.g.name] = true; });
+    if (plan) plan.rows.concat(plan.extra).forEach(function (x) { if (x.g && x.status !== '待填' && x.status !== '不在這次範圍') done['k:' + x.g.name] = true; });
     state.sheets.forEach(function (s) {
       if (s.minus || !plan) return;
       s.rows.forEach(function (r) { if (r.on && done['k:' + r.name]) { off.push(r); r.on = false; } });
@@ -1636,33 +1649,64 @@ summary { cursor: pointer; font-weight: 700; }
     state.mergedOv = ov2;
     try { return fn(); } finally { off.forEach(function (r) { r.on = true; }); state.mergedOv = ov; }
   }
+  // A new row like the last one of the table, emptied and placed after it.
+  function addDocxRow(doc, from) {
+    var tr = from.tr.cloneNode(true);
+    Array.prototype.slice.call(tr.getElementsByTagNameNS(W_NS, 'vMerge')).forEach(function (v) { v.parentNode.removeChild(v); });
+    var tcs = kids(tr).filter(function (x) { return x.localName === 'tc'; });
+    tcs.forEach(function (tc) { setCellText(doc, tc, '', null); });
+    from.tr.parentNode.insertBefore(tr, from.tr.nextSibling);
+    var c = from.cols;
+    return { tr: tr, cols: c, nameCell: tcs[c.cn], cell: tcs[c.cq], numCell: c.num >= 0 ? tcs[c.num] : null, numText: '', blank: true };
+  }
+  function lastNumber(slots) { var n = 0; slots.forEach(function (x) { var v = parseInt(x.numText, 10); if (v > n) n = v; }); return n; }
   function fillDownload() {
     var plan = fillPlan(); if (!plan) return;
-    var name = form.name.replace(/(\.[^.]+)$/, '_已填$1'), n = 0;
+    var name = form.name.replace(/(\.[^.]+)$/, '_已填$1'), n = 0, added = 0, grown = 0;
     var put = function (x) { return x.status === '已填' ? x.text : (fillClear ? '' : null); };
     if (form.kind === 'docx') {
-      var d = docxXml(form.buf), slots = docxSlots(d.doc);
-      slots.forEach(function (sl, i) { var x = plan.rows[i], v = x && put(x); if (v !== null && v !== undefined) { setCellText(d.doc, sl.cell, v, sl.nameCell); if (v) n++; } });
+      var d = docxXml(form.buf), slots = docxSlots(d.doc), named = slots.filter(function (x) { return !x.blank; }), blanks = slots.filter(function (x) { return x.blank; });
+      var style = named.length ? named[0].nameCell : null, num = lastNumber(slots), tail = slots[slots.length - 1];
+      named.forEach(function (sl, i) { var x = plan.rows[i], v = x && put(x); if (v !== null && v !== undefined) { setCellText(d.doc, sl.cell, v, sl.nameCell); if (v) n++; } });
+      plan.extra.forEach(function (x) {
+        var sl = blanks.shift();
+        if (!sl) { if (!tail) return; sl = addDocxRow(d.doc, tail); tail = sl; grown++; }
+        setCellText(d.doc, sl.nameCell, x.it.name, style); setCellText(d.doc, sl.cell, x.text, style);
+        if (sl.numCell && !parseInt(sl.numText, 10)) setCellText(d.doc, sl.numCell, String(++num), style);
+        else if (sl.numCell) num = Math.max(num, parseInt(sl.numText, 10));
+        added++;
+      });
       var xml = new XMLSerializer().serializeToString(d.doc);
       if (!/^<\?xml/.test(xml)) xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + xml;
       var bytes = new TextEncoder().encode(xml);
       d.entry.content = bytes; d.entry.size = bytes.length;
       saveBytes(name, new Uint8Array(XLSX.CFB.write(d.cfb, { type: 'array', fileType: 'zip', compression: true })));
     } else {
-      var wb = XLSX.read(form.buf, { type: 'array' }), xs = xlsxSlots(wb);
-      xs.forEach(function (sl, i) {
-        var x = plan.rows[i], v = x && put(x); if (v === null || v === undefined) return;
+      var wb = XLSX.read(form.buf, { type: 'array' }), xs = xlsxSlots(wb), xn = xs.filter(function (x) { return !x.blank; }), xb = xs.filter(function (x) { return x.blank; });
+      var setC = function (ws, r, c, v) {
+        var a = XLSX.utils.encode_cell({ r: r, c: c });
+        if (v === '' || v == null) delete ws[a]; else ws[a] = typeof v === 'number' ? { t: 'n', v: v } : { t: 's', v: v };
+        var rg = XLSX.utils.decode_range(ws['!ref']); rg.e.r = Math.max(rg.e.r, r); rg.e.c = Math.max(rg.e.c, c); ws['!ref'] = XLSX.utils.encode_range(rg);
+      };
+      xn.forEach(function (sl, i) { var x = plan.rows[i], v = x && put(x); if (v === null || v === undefined) return; setC(wb.Sheets[sl.sheet], sl.r, sl.cQty, v); if (v) n++; });
+      var last = xs[xs.length - 1], xnum = lastNumber(xs);
+      plan.extra.forEach(function (x) {
+        var sl = xb.shift();
+        if (!sl) { if (!last) return; sl = { sheet: last.sheet, r: last.r + 1, cName: last.cName, cQty: last.cQty, cNum: last.cNum, numText: '' }; grown++; }
+        if (!last || sl.sheet !== last.sheet || sl.r > last.r) last = sl;
         var ws = wb.Sheets[sl.sheet];
-        if (v) { ws[sl.addr] = { t: 's', v: v }; n++; } else delete ws[sl.addr];
-        var rg = XLSX.utils.decode_range(ws['!ref']), c = XLSX.utils.decode_cell(sl.addr);
-        rg.e.r = Math.max(rg.e.r, c.r); rg.e.c = Math.max(rg.e.c, c.c); ws['!ref'] = XLSX.utils.encode_range(rg);
+        setC(ws, sl.r, sl.cName, x.it.name); setC(ws, sl.r, sl.cQty, x.text);
+        if (sl.cNum >= 0 && !parseInt(sl.numText, 10)) setC(ws, sl.r, sl.cNum, ++xnum);
+        else if (sl.cNum >= 0) xnum = Math.max(xnum, parseInt(sl.numText, 10));
+        added++;
       });
       saveWorkbook(wb, name);
     }
-    toast('叫菜單填好 ' + n + ' 樣。');
+    toast('叫菜單填好 ' + n + ' 樣' + (added ? '，另外寫進 ' + added + ' 樣表上沒有的' + (grown ? '（加了 ' + grown + ' 列）' : '') : '') + '。');
   }
   function unorderedDownload() {
     withUnordered(function () {
+      if (!mergedOut().length) { toast('沒有未叫品項，全部都填進叫菜單了。'); return; }
       var wb = buildExport();
       if (!wb.SheetNames.length) { toast('沒有未叫品項，全部都填進叫菜單了。'); return; }
       saveWorkbook(wb, '未叫品項_' + today() + '.xlsx');
@@ -1670,30 +1714,30 @@ summary { cursor: pointer; font-weight: 700; }
   }
   function renderFill() {
     ['all', 'bake', 'veg'].forEach(function (v) { $('fs' + { all: 'All', bake: 'Bake', veg: 'Veg' }[v]).checked = fillScope === v; });
-    $('fillWu').value = fillWu; $('fillClear').checked = fillClear;
-    $('formName').textContent = formErr || (form ? '叫菜單：' + form.name + '（表上 ' + form.items.length + ' 樣）' : '還沒放叫菜單。');
+    $('fillWu').value = fillWu; $('fillClear').checked = fillClear; $('fillAdd').checked = fillAdd;
+    $('formName').textContent = formErr || (form ? '叫菜單：' + form.name + '（表上 ' + form.items.length + ' 樣，空白 ' + form.blanks + ' 列）' : '還沒放叫菜單。');
     $('fillGo').disabled = !form; $('unorderedGo').disabled = !form;
     var plan = fillPlan();
     if (!plan) { $('fillCount').textContent = ''; $('fillPreview').innerHTML = ''; return; }
     var cnt = {}, vc = { bake: 0, veg: 0 };
-    plan.rows.forEach(function (x) { cnt[x.status] = (cnt[x.status] || 0) + 1; if (x.status === '已填') vc[x.vendor]++; });
+    plan.rows.concat(plan.extra).forEach(function (x) { cnt[x.status] = (cnt[x.status] || 0) + 1; if (x.status === '已填' || x.status === '新增') vc[x.vendor]++; });
     var left = withUnordered(function () { return mergedOut().length; });
-    $('fillCount').textContent = '填好 ' + (cnt['已填'] || 0) + ' 樣（烘焙商 ' + vc.bake + '、菜商 ' + vc.veg + '）' + (cnt['已叫夠'] ? '、已叫夠 ' + cnt['已叫夠'] : '') + (cnt['待填'] ? '、待填 ' + cnt['待填'] : '')
+    $('fillCount').textContent = '填好 ' + (cnt['已填'] || 0) + ' 樣' + (cnt['新增'] ? '、新增 ' + cnt['新增'] + ' 樣' + (cnt['新增'] > form.blanks ? '（空白 ' + form.blanks + ' 列不夠，會自動加列）' : '') : '') + '（烘焙商 ' + vc.bake + '、菜商 ' + vc.veg + '）' + (cnt['已叫夠'] ? '、已叫夠 ' + cnt['已叫夠'] : '') + (cnt['待填'] ? '、待填 ' + cnt['待填'] : '')
       + '，未叫品項 ' + left + ' 樣';
     var warn = '';
     var keep = wu; wu = fillWu;
-    var rank = { '已填': 0, '已叫夠': 1, '不叫': 1, '待填': 2, '不在這次範圍': 3, '這次不用叫': 4 };
-    var sorted = plan.rows.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return (rank[a.x.status] - rank[b.x.status]) || a.i - b.i; }).map(function (o) { return o.x; });
+    var rank = { '已填': 0, '新增': 1, '已叫夠': 2, '不叫': 2, '待填': 3, '不在這次範圍': 4, '這次不用叫': 5 };
+    var sorted = plan.rows.concat(plan.extra).map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return (rank[a.x.status] - rank[b.x.status]) || a.i - b.i; }).map(function (o) { return o.x; });
     var body = sorted.map(function (x) {
-      var cls = x.status === '已填' ? 'ok' : x.status === '待填' ? 'warn' : '';
+      var cls = x.status === '已填' || x.status === '新增' ? 'ok' : x.status === '待填' ? 'warn' : '';
       return '<tr data-name="' + esc(x.it.name) + '"><td class="l">' + esc(x.it.name) + (x.it.spec ? '<span class="unit">（' + esc(x.it.spec) + '）</span>' : '') + '</td>'
         + '<td class="num total">' + esc(x.text || (x.status === '已填' ? '' : fillClear || !x.it.old ? '' : x.it.old + '（保留原本的）')) + '</td>'
         + '<td class="l"><button class="vend ' + x.vendor + '" data-vname="' + esc(x.vname) + '" title="按一下換成另一家" aria-label="' + esc(x.vname) + ' 的廠商：' + VENDOR[x.vendor] + '，按一下換">' + VENDOR[x.vendor] + '</button>'
         + (vendorOv['k:' + x.vname] ? ' <span class="unit">手動</span>' : '') + '</td>'
-        + '<td class="l"><span class="st ' + cls + '">' + esc(x.status === '待填' ? '啊吧啊算不出來' : x.status === '不在這次範圍' ? '這次只填' + VENDOR[fillScope] : x.status) + '</span>' + (x.g && x.g.name !== x.it.name ? ' <span class="unit">對到「' + esc(x.g.name) + '」</span>' : '') + '</td></tr>';
+        + '<td class="l"><span class="st ' + cls + '">' + esc(x.status === '待填' ? '啊吧啊算不出來' : x.status === '不在這次範圍' ? '這次只填' + VENDOR[fillScope] : x.status === '新增' ? '新增到空白列' : x.status) + '</span>' + (x.g && x.g.name !== x.it.name && x.status !== '新增' ? ' <span class="unit">對到「' + esc(x.g.name) + '」</span>' : '') + '</td></tr>';
     }).join('');
     wu = keep;
-    $('fillPreview').innerHTML = warn + '<p class="hint">填得到的排在上面，填不到的排在下面；下載的叫菜單還是照原本的順序。</p><div class="table-box"><table><thead><tr><th class="l">叫菜單上的品項</th><th>會填入</th><th class="l">廠商</th><th class="l">狀態</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+    $('fillPreview').innerHTML = warn + '<p class="hint">填得到的排在上面，填不到的排在下面；下載的叫菜單裡，表上原本的品項照原本的順序，新增的接在後面。</p><div class="table-box"><table><thead><tr><th class="l">叫菜單上的品項</th><th>會填入</th><th class="l">廠商</th><th class="l">狀態</th></tr></thead><tbody>' + body + '</tbody></table></div>';
   }
   function b64(buf) { var u = new Uint8Array(buf), s = '', k = 0x8000; for (var i = 0; i < u.length; i += k) s += String.fromCharCode.apply(null, u.subarray(i, i + k)); return btoa(s); }
   function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
@@ -1701,9 +1745,10 @@ summary { cursor: pointer; font-weight: 700; }
     try {
       var kind = /\.docx$/i.test(name) ? 'docx' : /\.xlsx$/i.test(name) ? 'xlsx' : '';
       if (!kind) { formErr = '「' + name + '」不是 .docx 或 .xlsx 檔。舊版 .doc／.xls 請先另存成新格式。'; return; }
-      var items = (kind === 'docx' ? docxSlots(docxXml(buf).doc) : xlsxSlots(XLSX.read(buf, { type: 'array' }))).map(function (x) { return { name: x.name, spec: x.spec, old: x.old }; });
-      if (!items.length) { formErr = '「' + name + '」裡找不到叫菜單的表格。表格第一列要有「材料／項目／品名」和「送貨量／數量」兩欄。'; return; }
-      form = { name: name, kind: kind, buf: buf, items: items }; formErr = '';
+      var all = kind === 'docx' ? docxSlots(docxXml(buf).doc) : xlsxSlots(XLSX.read(buf, { type: 'array' }));
+      var items = all.filter(function (x) { return !x.blank; }).map(function (x) { return { name: x.name, spec: x.spec, old: x.old }; });
+      if (!items.length && !all.length) { formErr = '「' + name + '」裡找不到叫菜單的表格。表格第一列要有「材料／項目／品名」和「送貨量／數量」兩欄。'; return; }
+      form = { name: name, kind: kind, buf: buf, items: items, blanks: all.length - items.length }; formErr = '';
       if (keep !== false && buf.byteLength < 1500000) lsSet(K.form, { name: name, b64: b64(buf) });
     } catch (err) { formErr = '「' + name + '」打不開，請確認是 .docx 或 .xlsx 檔。'; }
   }
@@ -1719,6 +1764,7 @@ summary { cursor: pointer; font-weight: 700; }
     if (t.name === 'fillScope') { fillScope = t.value; lsSet(K.fillScope, fillScope); }
     else if (t.id === 'fillWu') { fillWu = t.value; lsSet(K.fillWu, fillWu); }
     else if (t.id === 'fillClear') { fillClear = t.checked; lsSet(K.fillClear, fillClear); }
+    else if (t.id === 'fillAdd') { fillAdd = t.checked; lsSet(K.fillAdd, fillAdd); }
     else return;
     renderFill();
   });
