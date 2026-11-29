@@ -183,9 +183,24 @@ input.order.need { border-color: var(--warn); background: var(--warn-soft); font
 .fx-foot { width: 190px; height: 8px; background: #1b2a25; border-radius: 4px; }
 .fx-skip { position: absolute; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #cfe; font-size: 12px; opacity: .65; }
 .readable { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.readable summary { font-weight: 700; cursor: pointer; }
+.readable[open] summary { margin-bottom: 4px; }
 .readable ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
 .readable li b { color: var(--ink); font-weight: 500; }
 #fillStep { border-top: 2px dashed var(--line); padding-top: 22px; }
+.stepper { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.stepper button { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 12px; border-radius: 10px; background: var(--surface); min-width: 0; }
+.stepper button .n { width: 24px; height: 24px; border-radius: 50%; background: var(--idle-soft); color: var(--muted); font-family: var(--font-num); font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.stepper button span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.stepper button b { font-size: 14px; }
+.stepper button small { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.stepper button.done { border-color: var(--accent); }
+.stepper button.done .n { background: var(--accent); color: var(--accent-ink); }
+.stepper button.warn { border-color: var(--warn); }
+.stepper button.warn .n { background: var(--warn); color: var(--surface); }
+.stepper button.warn small { color: var(--warn); }
+.bar.pulse { box-shadow: 0 0 0 3px var(--accent); transition: box-shadow .2s; }
+.checks li.tip { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
 .checks { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
 .checks.ok { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .checks.ok span { color: var(--muted); }
@@ -215,17 +230,19 @@ summary { cursor: pointer; font-weight: 700; }
     <p class="lead">放入食材清單或食譜，程式會加上損耗、扣掉已經叫的，算出每樣還要叫多少，最後幫你填好叫菜單。檔案只在這台裝置上處理，不會上傳。</p>
   </header>
 
-  <section class="step">
+  <nav class="stepper" id="stepper" aria-label="進度"></nav>
+
+  <section class="step" id="step1">
     <h2><span class="n">1</span>放入資料</h2>
-    <div class="readable">
-      <b>可以讀的檔案</b>
+    <details class="readable" id="readable" open>
+      <summary>可以讀的檔案</summary>
       <ul>
         <li><b>食材清單</b>（Excel .xlsx）：第一列有「名稱」和「克／重量／數量」，每個工作表是一個類別。</li>
         <li><b>標準食譜</b>（Word .docx）：每道菜有「品名、數量」表格，會依人份換算、相同食材加總。</li>
         <li><b>已叫貨的材料單</b>（Word 或 Excel）：檔名有「叫貨、日餐、材料單、送貨、已叫、刪」，或欄位有「叫貨項目、送貨量」。會從需要的量扣掉。</li>
       </ul>
       <span class="hint">空白的叫菜單不要放這裡，放到最下面的「4 填叫菜單」。</span>
-    </div>
+    </details>
     <div class="drop" id="drop">
       <strong>把檔案拖到這裡</strong>
       <label class="btn primary" for="file" tabindex="0" id="pick">選擇檔案</label>
@@ -238,7 +255,7 @@ summary { cursor: pointer; font-weight: 700; }
   <div id="checks"></div>
   <div id="notices"></div>
 
-  <section class="step">
+  <section class="step" id="step2">
     <h2><span class="n">2</span>檢查與調整</h2>
     <div class="settings">
       <label for="defRate">統一損耗率 <input type="text" class="rate" id="defRate" inputmode="decimal"> %</label>
@@ -272,7 +289,7 @@ summary { cursor: pointer; font-weight: 700; }
         <h3>怎麼算</h3>
         <ul>
           <li><b>重量、容量</b>（g、kg、斤、兩、ml）：叫貨量 = 需要量 ×（1 + 損耗率），無條件進位。1 斤 = 16 兩 = 600 克。</li>
-          <li><b>匙和杯</b>：1 大匙（T）≈ 15 克、1 小匙（t）≈ 5 克、1 杯 ≈ 240 克，會換算成克再加總。「1T+5g+適量」這種會算數字的部分，適量另外註明。</li>
+          <li><b>匙和杯</b>：1 大匙（T）≈ 15 克、1 小匙（t）≈ 5 克、1 杯 ≈ 240 克，會換算成克再加總。「1T+5g+適量」這種會算數字的部分，適量另外註明。「3顆+0.5t」這種匙的部分很少的，照顆數算。</li>
           <li><b>損耗率</b>：先用你自訂的，再看備註有沒有寫百分比，都沒有就用「統一損耗率」。可以在類別表格或「損耗率設定」分頁改，改過的會記住。</li>
           <li><b>按個數算的</b>（顆、根、盒、罐…）：不加損耗，只把小數進位。雞蛋進位後再加 2 顆。</li>
           <li><b>扣掉已叫的</b>：需要的量減掉已叫的量就是還要叫的；「1包」配上「500克/包」會換算成 500 克來比。已叫到需要量 1.8 倍以上的列在「連下次一起叫」。</li>
@@ -285,7 +302,8 @@ summary { cursor: pointer; font-weight: 700; }
           <li><b>復原</b>：最下面的「復原」或 Ctrl+Z，可以回到上一步，連「全部清除」和刪掉類別都能復原。</li>
           <li><b>勾選</b>：沒勾的不會出現在下載的 Excel 和複製的文字裡；取消過的會記住，下次也先不勾。</li>
           <li><b>名稱合併</b>：「鹽／鹽巴」「糖／砂糖」這類寫法不同的，到「名稱合併」分頁合成一樣。</li>
-          <li><b>幫你檢查</b>：上面的框會列出算不出來、可能重複、叫太多、單位對不上的地方，按旁邊的按鈕就會跳過去。</li>
+          <li><b>幫你檢查</b>：上面的框會列出算不出來、可能打錯（例如蔥用毫升）、可能重複、叫太多、單位對不上的地方，也會建議下一步，按旁邊的按鈕就會跳過去。最上面的進度列也會顯示每一步做到哪。</li>
+          <li><b>重放同一個檔案</b>：會告訴你新增、少了、改了哪些；數量沒變的，你手動改過的地方會保留。</li>
         </ul>
       </div>
       <div class="gsec">
@@ -428,7 +446,7 @@ summary { cursor: pointer; font-weight: 700; }
     if (typeof v === 'number') return v > 0 ? { amount: v, unit: '克' } : null;
     var s = text(v).replace(/[\s,]+/g, '').replace(/(公斤|台斤|斤|kg)(?=[\d半一二兩三四五六七八九十])/gi, '$1+');
     if (!s) return null;
-    var total = 0, units = [], approx = false, plus = false;
+    var total = 0, units = [], approx = false, plus = false, byUnit = {}, realGram = false;
     var parts = s.split('+').filter(function (x) {
       if (/^(適量|少許|少量|酌量)$/.test(x)) { plus = true; return false; }
       return true;
@@ -452,7 +470,13 @@ summary { cursor: pointer; font-weight: 700; }
       else if (u === 'l' || u === '公升') { n *= 1000; unit = '毫升'; }
       else unit = m[2];
       total += n;
+      byUnit[unit] = (byUnit[unit] || 0) + n;
+      if ((unit === '克' || unit === '毫升') && !/^(T|t|大匙|湯匙|匙|小匙|茶匙|杯)$/.test(m[2])) realGram = true;
       if (units.indexOf(unit) < 0) units.push(unit);
+    }
+    var counts = units.filter(function (x) { return x !== '克' && x !== '毫升'; });
+    if (units.length > 1 && counts.length === 1 && !realGram && (byUnit['克'] || 0) + (byUnit['毫升'] || 0) <= 15) {
+      return { amount: byUnit[counts[0]], unit: counts[0], approx: true, plus: true };
     }
     if (units.length > 1) {
       if (units.every(function (x) { return x === '克' || x === '毫升'; })) return { amount: total, unit: '克/毫升', approx: approx, plus: plus };
@@ -841,7 +865,7 @@ summary { cursor: pointer; font-weight: 700; }
 
   // ---------- saving ----------
   // Every saved change is kept for 復原; switching tabs alone is not a change.
-  var hist = [], lastSaved = '';
+  var hist = [], lastSaved = '', lastHave = null;
   try { lastSaved = localStorage.getItem('order-calc-state-v3') || ''; } catch (e) {}
   function bodyOf(str) { return str ? str.replace(/^\{"tab":[^,]*,/, '{') : ''; }
   function forget() { if (lastSaved) { hist.push(lastSaved); if (hist.length > 40) hist.shift(); } lastSaved = ''; }
@@ -912,6 +936,10 @@ summary { cursor: pointer; font-weight: 700; }
       .concat(infoNotes.map(function (e) { return '<div class="notice info">' + esc(e) + '</div>'; }));
     $('notices').innerHTML = notes.join('');
     $('checks').innerHTML = checksHtml(need);
+    $('stepper').innerHTML = stepperHtml(need);
+    // the file-type help folds away once real data is in, and opens again when the page is empty
+    var have = !state.sample && state.sheets.length > 0;
+    if (have !== lastHave) { $('readable').open = !have; lastHave = have; }
 
     // tabs
     var tabs = [];
@@ -941,17 +969,37 @@ summary { cursor: pointer; font-weight: 700; }
     renderFill();
   }
   // Things worth a look, each with a way to get there.
-  function checksHtml(need) {
-    if (state.sample || !state.sheets.length) return '';
+  // Rows that look like typos: produce measured in ml, section titles with an amount, amounts far too large.
+  function oddRows() {
+    var out = [];
+    state.sheets.forEach(function (s, si) {
+      if (s.minus) return;
+      s.rows.forEach(function (r) {
+        if (!r.on) return;
+        var u = r.parsed && r.parsed.unit, why = '';
+        if (u === '毫升' && PRODUCE.test(r.name) && !/汁|水|油|酒|醋|奶|露|漿|湯|醬/.test(r.name)) why = '用毫升';
+        else if (GROUP.test(r.name) && r.parsed) why = '像是分段標題';
+        else if (r.parsed && ((u === '克' || u === '毫升') && r.parsed.amount > 30000 || !usesLoss(u) && r.parsed.amount > 500)) why = '數量特別大';
+        if (why) out.push({ si: si, name: r.name, why: why });
+      });
+    });
+    return out;
+  }
+  // Everything worth a look (w: 1 needs attention, 0 is information, 2 is a suggested next step).
+  function checkList(need) {
+    if (state.sample || !state.sheets.length) return [];
     var out = [], go = function (tab, label) { return '<button data-goto="' + tab + '">' + label + '</button>'; };
+    var to = function (id, label) { return '<button data-scroll="' + id + '">' + label + '</button>'; };
     if (need) out.push({ w: 1, t: '有 ' + need + ' 樣算不出數量（單位混在一起，或寫法特殊）。', b: go('need', '去填') });
+    var odd = oddRows();
+    if (odd.length) out.push({ w: 1, t: '有 ' + odd.length + ' 樣看起來可能打錯：' + odd.slice(0, 4).map(function (x) { return esc(x.name) + '（' + x.why + '）'; }).join('、') + (odd.length > 4 ? ' 等' : '') + '。', b: go(odd[0].si, '去看') });
     var sg = suggestions();
     if (sg.length) out.push({ w: 0, t: '有 ' + sg.length + ' 組名稱可能是同一種食材（例如「' + esc(sg[0].from) + '」和「' + esc(sg[0].to) + '」），目前分開算。', b: go('alias', '去合併') });
     var nx = nextList().length;
     if (nx) out.push({ w: 0, t: '有 ' + nx + ' 樣叫的量是需要量的 1.8 倍以上，可能連下次的一起叫了。', b: go('next', '去看') });
-    var odd = 0, ms = [];
-    mergedRows().forEach(function (g) { if (g.cuts.some(function (c) { return /單位不同/.test(c); })) odd++; });
-    if (odd) out.push({ w: 1, t: '有 ' + odd + ' 樣已叫的單位跟需要的不一樣（例如一邊克、一邊顆），沒辦法自動扣，請在合併總表確認。', b: go('all', '去看') });
+    var bad = 0, ms = [];
+    mergedRows().forEach(function (g) { if (g.cuts.some(function (c) { return /單位不同/.test(c); })) bad++; });
+    if (bad) out.push({ w: 1, t: '有 ' + bad + ' 樣已叫的單位跟需要的不一樣（例如一邊克、一邊顆），沒辦法自動扣，請在合併總表確認。', b: go('all', '去看') });
     state.sheets.forEach(function (s, i) { if (s.minus) ms.push(go(i, esc(s.name))); });
     if (ms.length) out.push({ w: 0, t: '判斷為「已叫貨」的檔案，會從需要的量扣掉：', b: ms.join('') });
     var approx = 0;
@@ -960,10 +1008,35 @@ summary { cursor: pointer; font-weight: 700; }
     var zero = 0;
     needSheets().forEach(function (s) { s.rows.forEach(function (r) { if (r.on && !r.parsed && /未寫數量/.test(text(r.raw))) zero++; }); });
     if (zero) out.push({ w: 1, t: '有 ' + zero + ' 樣在檔案裡沒寫數量。', b: go('need', '去填') });
-    if (!out.length) return '<div class="checks ok"><b>幫你檢查過了</b><span>看起來都沒問題。</span></div>';
-    return '<div class="checks"><b>幫你檢查到的事</b><ul>' + out.map(function (x) {
-      return '<li class="' + (x.w ? 'warn' : '') + '"><span>' + x.t + '</span>' + (x.b ? '<span class="go">' + x.b + '</span>' : '') + '</li>';
-    }).join('') + '</ul></div>';
+    var noServ = [];
+    state.sheets.forEach(function (s, i) { if (!s.minus && s.recipes && !s.target) { var sv = {}; s.recipes.forEach(function (rc) { if (rc.serv) sv[rc.serv] = 1; }); if (Object.keys(sv).length > 1) noServ.push(go(i, esc(s.name))); } });
+    if (noServ.length) out.push({ w: 0, t: '這些食譜每道菜的人份不一樣，目前照各自的人份算。要統一做幾人份，到類別裡填「每道菜做幾人份」：', b: noServ.join('') });
+    // next steps
+    if (!state.sheets.some(function (s) { return s.minus; })) out.push({ w: 2, t: '如果這次已經先叫了一些，把已叫貨的材料單放進來，會自動扣掉。', b: to('step1', '去放') });
+    if (!form) out.push({ w: 2, t: '算好之後，可以到「4 填叫菜單」放空白的叫菜單，幫你填好。', b: to('fillStep', '去填叫菜單') });
+    return out;
+  }
+  function checksHtml(need) {
+    if (state.sample || !state.sheets.length) return '';
+    var out = checkList(need), real = out.filter(function (x) { return x.w !== 2; });
+    var li = function (x) { return '<li class="' + (x.w === 1 ? 'warn' : x.w === 2 ? 'tip' : '') + '"><span>' + x.t + '</span>' + (x.b ? '<span class="go">' + x.b + '</span>' : '') + '</li>'; };
+    return '<div class="checks' + (real.length ? '' : ' ok') + '"><b>' + (real.length ? '幫你檢查到的事' : '幫你檢查過了，看起來都沒問題') + '</b>'
+      + (out.length ? '<ul>' + out.map(li).join('') + '</ul>' : '') + '</div>';
+  }
+  function needCount() { var n = 0; state.sheets.forEach(function (s) { if (!s.minus) s.rows.forEach(function (r) { if (r.on && !info(r)) n++; }); }); return n; }
+  function stepperHtml(need) {
+    var have = !state.sample && state.sheets.length > 0, warn = have ? checkList(need).filter(function (x) { return x.w === 1; }).length : 0;
+    var mins = state.sheets.filter(function (s) { return s.minus; }).length, plan = form ? fillPlan() : null, put = 0;
+    if (plan) plan.rows.concat(plan.extra).forEach(function (x) { if (x.status === '已填' || x.status === '新增') put++; });
+    var st = [
+      { id: 'step1', t: '放入資料', s: have ? needSheets().length + ' 個類別' + (mins ? '、' + mins + ' 份已叫貨' : '') : state.sample ? '現在顯示範例' : '還沒放', c: have ? 'done' : '' },
+      { id: 'step2', t: '檢查與調整', s: !have ? '放完資料後看這裡' : warn ? warn + ' 件要看一下' : '沒有問題', c: !have ? '' : warn ? 'warn' : 'done' },
+      { id: 'bar', t: '下載叫貨單', s: have ? '還要叫 ' + mergedOut().length + ' 樣' : '—', c: '' },
+      { id: 'fillStep', t: '填叫菜單', s: form ? put + ' 樣會填進「' + form.name + '」' : '還沒放叫菜單', c: form ? 'done' : '' }
+    ];
+    return st.map(function (x, i) {
+      return '<button data-scroll="' + x.id + '" class="' + x.c + '"><span class="n">' + (x.c === 'done' ? '✓' : i + 1) + '</span><span><b>' + x.t + '</b><small>' + esc(x.s) + '</small></span></button>';
+    }).join('');
   }
   function searchBox() {
     return '<label class="grow"><input type="text" id="q" placeholder="搜尋食材名稱" aria-label="搜尋食材名稱" value="' + esc(state.filter) + '"></label>';
@@ -1025,11 +1098,20 @@ summary { cursor: pointer; font-weight: 700; }
     return out;
   }
   // Pairs of names in the current data that are probably the same ingredient.
+  // Names that are the same once brackets, spaces and variant characters are set aside.
+  function normName(n) { return n.replace(/[（(][^）)]*[）)]/g, '').replace(/[\s　]/g, '').replace(/蕃/g, '番').replace(/臺/g, '台').replace(/麪/g, '麵').replace(/菓/g, '果'); }
   function suggestions() {
-    var names = allNames(), out = [];
+    var names = allNames(), out = [], seen = {};
     SYN.forEach(function (g) {
       var here = g.filter(function (n) { return names.indexOf(n) >= 0; });
-      here.slice(1).forEach(function (n) { out.push({ from: n, to: here[0] }); });
+      here.slice(1).forEach(function (n) { out.push({ from: n, to: here[0] }); seen[n] = true; });
+    });
+    var byNorm = {};
+    names.forEach(function (n) { var k = normName(n); if (k) (byNorm[k] = byNorm[k] || []).push(n); });
+    Object.keys(byNorm).forEach(function (k) {
+      var g = byNorm[k]; if (g.length < 2) return;
+      var to = g.filter(function (n) { return n === k; })[0] || g[0];
+      g.forEach(function (n) { if (n !== to && !seen[n]) { out.push({ from: n, to: to }); seen[n] = true; } });
     });
     return out;
   }
@@ -1312,6 +1394,16 @@ summary { cursor: pointer; font-weight: 700; }
     toast('再按一次才會刪除「' + state.sheets[armed].name + '」。');
     setTimeout(function () { if (delArmed === armed) { delArmed = -1; render(); } }, 4000);
   }
+  function scrollToPart(id) {
+    if (id === 'bar') {
+      var bar = document.querySelector('.bar'); bar.classList.add('pulse'); setTimeout(function () { bar.classList.remove('pulse'); }, 900);
+      $('export').focus(); return;
+    }
+    var el = $(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-scroll]'); if (b) scrollToPart(b.getAttribute('data-scroll'));
+  });
   $('checks').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-goto]'); if (!b) return;
     var v = b.getAttribute('data-goto');
@@ -1345,6 +1437,23 @@ summary { cursor: pointer; font-weight: 700; }
   $('wu').addEventListener('change', function (e) { wu = e.target.value; lsSet(K.wu, wu); render(); });
 
   // ---------- files in ----------
+  // Compare the old and new version of a category, carry over edits on rows whose amount did not change.
+  function changeNote(old, neu) {
+    var om = {}, nm = {}, add = [], gone = [], changed = 0, kept = 0;
+    old.rows.forEach(function (r) { om['k:' + r.name] = r; });
+    neu.rows.forEach(function (r) {
+      nm['k:' + r.name] = r;
+      var o = om['k:' + r.name];
+      if (!o) { add.push(r.name); return; }
+      if (text(o.raw) !== text(r.raw)) { changed++; return; }
+      if (o.override || o.x2 || o.rawEdited || o.noteEdited) { r.override = o.override; r.x2 = o.x2; r.on = o.on; kept++; }
+    });
+    old.rows.forEach(function (r) { if (!nm['k:' + r.name] && !r.manual) gone.push(r.name); });
+    var list = function (a) { return a.slice(0, 3).join('、') + (a.length > 3 ? ' 等' : ''); };
+    if (!add.length && !gone.length && !changed) return '「' + neu.name + '」跟上次一樣，沒有變動。' + (kept ? '你改過的 ' + kept + ' 樣都保留了。' : '');
+    return '「' + neu.name + '」更新了：' + [add.length ? '新增 ' + add.length + ' 樣（' + list(add) + '）' : '', gone.length ? '少了 ' + gone.length + ' 樣（' + list(gone) + '）' : '', changed ? changed + ' 樣數量改了' : ''].filter(Boolean).join('、')
+      + '。' + (kept ? '數量沒變、你改過的 ' + kept + ' 樣保留了。' : '');
+  }
   function handleFiles(files) {
     files = Array.prototype.slice.call(files || []);
     if (!files.length) return;
@@ -1394,7 +1503,7 @@ summary { cursor: pointer; font-weight: 700; }
           s.rows.forEach(function (r) { if (!r.on) skipped++; });
           var at = -1;
           state.sheets.forEach(function (x, i) { if (x.name === s.name) at = i; });
-          if (at >= 0) state.sheets[at] = s; else state.sheets.push(s);
+          if (at >= 0) { infoNotes.push(changeNote(state.sheets[at], s)); state.sheets[at] = s; } else state.sheets.push(s);
         });
         if (skipped) infoNotes.push('有 ' + skipped + ' 樣先不勾：你之前取消過的，或像「水」這種不用叫的。要叫的話再勾回來。');
         state.tab = state.sheets.length > 1 ? 'all' : 0; state.filter = '';
@@ -1822,6 +1931,7 @@ summary { cursor: pointer; font-weight: 700; }
     });
   }
   function renderFill() {
+    if ($('stepper') && typeof stepperHtml === 'function') $('stepper').innerHTML = stepperHtml(needCount());
     ['all', 'bake', 'veg'].forEach(function (v) { $('fs' + { all: 'All', bake: 'Bake', veg: 'Veg' }[v]).checked = fillScope === v; });
     $('fillWu').value = fillWu; $('fillClear').checked = fillClear; $('fillAdd').checked = fillAdd;
     $('formName').textContent = formErr || (form ? '叫菜單：' + form.name + '（表上 ' + form.items.length + ' 樣，空白 ' + form.blanks + ' 列）' : '還沒放叫菜單。');
