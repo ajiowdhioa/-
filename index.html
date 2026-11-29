@@ -178,6 +178,11 @@ input.order.need { border-color: var(--warn); background: var(--warn-soft); font
 .fx-stand { width: 90px; height: 16px; background: #1b2a25; }
 .fx-foot { width: 190px; height: 8px; background: #1b2a25; border-radius: 4px; }
 .fx-skip { position: absolute; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #cfe; font-size: 12px; opacity: .65; }
+.fill-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+#fillStep h2 .n { font-family: var(--font-body); }
+.st { font-size: 12px; border-radius: 99px; padding: 1px 8px; background: var(--idle-soft); color: var(--muted); white-space: nowrap; }
+.st.ok { background: var(--accent-soft); color: var(--accent); }
+.st.warn { background: var(--warn-soft); color: var(--warn); }
 details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
 summary { cursor: pointer; font-weight: 700; }
 .guide { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; font-size: 14px; }
@@ -221,6 +226,37 @@ summary { cursor: pointer; font-weight: 700; }
     <div id="panel"></div>
   </section>
 
+  <section class="step" id="fillStep">
+    <h2><span class="n">＋</span>自動填叫菜單</h2>
+    <p class="hint">把空白的叫菜單（Word .docx 或 Excel .xlsx）放進來，程式會照上面算好的「還要叫的量」把數量那一欄填好，再下載回去。沒填進叫菜單、但還要叫的，可以另外下載「未叫品項」Excel。</p>
+    <div class="drop" id="fillDrop">
+      <strong>把叫菜單拖到這裡</strong>
+      <label class="btn" for="formFile" tabindex="0" id="formPick">選擇叫菜單</label>
+      <input type="file" id="formFile" accept=".docx,.xlsx" hidden>
+      <span class="hint" id="formName">還沒放叫菜單。</span>
+    </div>
+    <div class="settings" role="radiogroup" aria-label="要填哪些類別">
+      <span>要填：</span>
+      <label for="fsAll"><input type="radio" name="fillScope" id="fsAll" value="all"> 全部</label>
+      <label for="fsBake"><input type="radio" name="fillScope" id="fsBake" value="bake"> 只填烘焙</label>
+      <label for="fsVeg"><input type="radio" name="fillScope" id="fsVeg" value="veg"> 只填菜商（烘焙以外）</label>
+      <label for="fsCustom"><input type="radio" name="fillScope" id="fsCustom" value="custom"> 自己選類別</label>
+    </div>
+    <div class="settings" id="fillCats"></div>
+    <div class="settings">
+      <label for="fillWu">重量寫成
+        <select id="fillWu"><option value="斤兩">幾斤幾兩</option><option value="克">克</option><option value="公斤">公斤</option><option value="台斤">台斤</option></select>
+      </label>
+      <label for="fillClear"><input type="checkbox" id="fillClear"> 表上這次不用叫的品項，把原本的數量清掉</label>
+    </div>
+    <div class="fill-actions">
+      <button id="fillGo" class="primary">下載填好的叫菜單</button>
+      <button id="unorderedGo">下載未叫品項 Excel</button>
+      <span class="hint" id="fillCount"></span>
+    </div>
+    <div id="fillPreview"></div>
+  </section>
+
   <div id="fx" hidden aria-hidden="true"></div>
 
   <details id="guide">
@@ -245,6 +281,7 @@ summary { cursor: pointer; font-weight: 700; }
         <li><b>需要的材料 和 已叫貨的材料</b>：程式會自動判斷每個檔案是哪一種。食譜和食材清單是「需要的」；檔名有「叫貨、日餐、材料單、送貨、已叫、刪」，或表格裡有「叫貨項目、送貨量」欄位的，是「已叫貨的」。判斷錯了可以在該分頁用「這是已叫貨的材料」的勾勾改。</li>
         <li><b>自動加減</b>：需要的量（含損耗）減掉已叫的量，合併總表顯示還要叫多少；叫夠了顯示「不用叫（已叫夠）」。已叫的寫「1包」而備註有「500克/包」時，會換算成克來比；毫升和克當成一樣。單位真的比不了的會標出來。</li>
         <li><b>連下次一起叫</b>：已叫的量達到需要量 1.8 倍以上的，會列在「連下次一起叫」分頁，下載的 Excel 也有一張同名工作表（需要量、叫的量、倍數、多出來的量）。</li>
+        <li><b>自動填叫菜單</b>：在「自動填叫菜單」放空白的叫菜單，選要填全部、只填烘焙、只填菜商（烘焙以外），或自己勾類別。程式用合併總表扣掉已叫貨之後的量填進數量欄；品名後面寫了包裝（例如「砂糖（500克/包）」）會換算成幾包。表上沒有、或不在這次範圍、但還要叫的，按「下載未叫品項 Excel」另外下載，格式跟一般的叫貨單一樣。Excel 叫菜單填好後格式（顏色、框線）可能會簡化，Word 的會保留原樣。</li>
         <li><b>待填</b>：沒辦法自動算的食材會集中列在「待填」分頁，標出是哪個類別，可以直接在那裡填。下載的 Excel 也會有一張「待填」工作表。</li>
         <li><b>勾選</b>：每一列前面的勾勾代表「要叫」。沒勾的不會出現在下載的 Excel 和複製的文字裡。合併總表也可以勾，會把所有類別裡同名的一起勾或取消。取消過的食材會記住，下次自動不勾。</li>
         <li><b>合併總表</b>：把各類別名稱相同的食材加在一起，後面標出每個類別各多少。單位不同的不會硬加。</li>
@@ -280,7 +317,7 @@ summary { cursor: pointer; font-weight: 700; }
     ] }
   ];
   var CN = { '半': 0.5, '一': 1, '二': 2, '兩': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
-  var K = { fx: 'order-calc-fx-v1', alias: 'order-calc-alias-v1', sort: 'order-calc-sort-v3', rate: 'order-calc-rates-v2', def: 'order-calc-default-v2', skip: 'order-calc-skip-v3', wu: 'order-calc-wu-v3', state: 'order-calc-state-v3' };
+  var K = { form: 'order-calc-form-v1', fillScope: 'order-calc-fillscope-v1', fillPick: 'order-calc-fillpick-v1', fillWu: 'order-calc-fillwu-v1', fillClear: 'order-calc-fillclear-v1', fx: 'order-calc-fx-v1', alias: 'order-calc-alias-v1', sort: 'order-calc-sort-v3', rate: 'order-calc-rates-v2', def: 'order-calc-default-v2', skip: 'order-calc-skip-v3', wu: 'order-calc-wu-v3', state: 'order-calc-state-v3' };
   var $ = function (id) { return document.getElementById(id); };
   function lsGet(k, fb) { try { var v = localStorage.getItem(k); return v == null ? fb : JSON.parse(v); } catch (e) { return fb; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -634,10 +671,10 @@ summary { cursor: pointer; font-weight: 700; }
 
   // ---------- merged ----------
   // Same-named ingredients across all categories, summed per unit, with a per-category breakdown. Unticked rows are left out.
-  function mergedRows(withOff) {
+  function mergedRows(withOff, only) {
     var map = {}, list = [];
     state.sheets.forEach(function (s) {
-      if (s.minus) return;
+      if (s.minus || (only && only.indexOf(s) < 0)) return;
       s.rows.forEach(function (r) {
         var g = map['k:' + r.name];
         if (!g) { g = map['k:' + r.name] = { name: r.name, units: [], parts: [], texts: [], cuts: [], on: false, gone: false, cut: false }; list.push(g); }
@@ -827,6 +864,7 @@ summary { cursor: pointer; font-weight: 700; }
         : '共 ' + total + ' 樣，要叫 ' + on + ' 樣' + (need ? '，' + need + ' 樣待填' : '') + (state.sample ? '（範例）' : '');
     $('copy').disabled = $('export').disabled = !on;
     $('copy').textContent = state.tab === 'all' || state.tab === 'loss' || state.tab === 'alias' || state.tab === 'next' ? '複製合併總表文字' : state.tab === 'need' ? '複製待填清單文字' : '複製這個類別的文字';
+    renderFill();
   }
   function searchBox() {
     return '<label class="grow"><input type="text" id="q" placeholder="搜尋食材名稱" aria-label="搜尋食材名稱" value="' + esc(state.filter) + '"></label>';
@@ -1342,8 +1380,9 @@ summary { cursor: pointer; font-weight: 700; }
   // ---------- files out ----------
   function toast(msg) { $('toast').textContent = msg; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function saveWorkbook(wb, filename) {
-    var data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  var MIME = { xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  function saveWorkbook(wb, filename) { saveBytes(filename, XLSX.write(wb, { bookType: 'xlsx', type: 'array' })); }
+  function saveBytes(filename, data) {
     if (window.claude && window.claude.use) {
       window.claude.use('downloads').then(function (dl) {
         if (!dl) { toast('這個畫面無法下載檔案，可改用複製文字。'); return; }
@@ -1354,7 +1393,7 @@ summary { cursor: pointer; font-weight: 700; }
       return;
     }
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.href = URL.createObjectURL(new Blob([data], { type: MIME[(filename.split('.').pop() || '').toLowerCase()] || 'application/octet-stream' }));
     a.download = filename; document.body.appendChild(a); a.click(); a.remove();
     toast('已下載 ' + filename);
   }
@@ -1363,7 +1402,8 @@ summary { cursor: pointer; font-weight: 700; }
     while (wb.SheetNames.indexOf(n) >= 0) n = base + '_' + (i++);
     XLSX.utils.book_append_sheet(wb, ws, n);
   }
-  $('export').addEventListener('click', function () {
+  $('export').addEventListener('click', function () { saveWorkbook(buildExport(), '叫貨單_' + today() + '.xlsx'); });
+  function buildExport() {
     var wb = XLSX.utils.book_new(), twice = [['來源', '名稱', '需要量', '叫的量', '倍數', '多出來的量']];
     if (state.sheets.length > 1) {
       var all = [['名稱', '還要叫的量', '各類別明細', '合計需要量', '倍數', '買兩次的量', '已叫量', '狀態']];
@@ -1412,8 +1452,8 @@ summary { cursor: pointer; font-weight: 700; }
       wsD['!cols'] = [{ wch: 18 }, { wch: 20 }, { wch: 6 }, { wch: 16 }, { wch: 14 }, { wch: 10 }];
       addSheet(wb, wsD, '食譜明細');
     }
-    saveWorkbook(wb, '叫貨單_' + today() + '.xlsx');
-  });
+    return wb;
+  }
   $('template').addEventListener('click', function () {
     var wb = XLSX.utils.book_new();
     SAMPLE.forEach(function (s) {
@@ -1443,14 +1483,254 @@ summary { cursor: pointer; font-weight: 700; }
     } else fallback();
   });
 
+  // ---------- auto-fill an order form ----------
+  var W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  var form = null, formErr = '';
+  var fillScope = lsGet(K.fillScope, 'all'), fillPick = lsGet(K.fillPick, {}) || {}, fillWu = lsGet(K.fillWu, '斤兩'), fillClear = !!lsGet(K.fillClear, false);
+  if (['all', 'bake', 'veg', 'custom'].indexOf(fillScope) < 0) fillScope = 'all';
+  if (['斤兩', '克', '公斤', '台斤'].indexOf(fillWu) < 0) fillWu = '斤兩';
+  function isBake(n) { return /烘焙|西點|甜點|麵包|蛋糕/.test(n); }
+  function needSheets() { return state.sheets.filter(function (s) { return !s.minus; }); }
+  function scopeSheets() {
+    return needSheets().filter(function (s) {
+      if (fillScope === 'bake') return isBake(s.name);
+      if (fillScope === 'veg') return !isBake(s.name);
+      if (fillScope === 'custom') return fillPick['k:' + s.name] !== false;
+      return true;
+    });
+  }
+  function sameKindU(a, b) { var w = ['克', '毫升', '克/毫升']; return a === b || (w.indexOf(a) >= 0 && w.indexOf(b) >= 0); }
+  // "醬油（1公升/罐）" -> name 醬油, spec 1公升/罐 ; "仿土雞（母）" keeps its name
+  function formItem(raw, extra) {
+    var n = cleanName(raw), spec = text(extra || '');
+    var m = /^(.+?)\s*\(([^()]*)\)$/.exec(n);
+    if (m && /\d/.test(m[2]) && /\//.test(m[2])) { n = m[1].trim(); spec = spec ? m[2] + ' ' + spec : m[2]; }
+    return { name: n, spec: spec };
+  }
+  function headerCols(cells) {
+    var hd = cells.map(function (c) { return text(c).replace(/\s+/g, ''); }), cn = -1, cq = -1, cw = -1;
+    hd.forEach(function (c, j) { if (cn < 0 && /項目|材料|名稱|品名|品項|食材/.test(c)) cn = j; });
+    ['送貨量', '叫貨量', '訂購量', '訂貨量', '數量', '用量', '需要量', '重量'].forEach(function (k) {
+      if (cq < 0) hd.forEach(function (c, j) { if (cq < 0 && j !== cn && c.indexOf(k) >= 0 && !(k === '重量' && /總重量/.test(c) && hd.length > 3)) cq = j; });
+    });
+    hd.forEach(function (c, j) { if (j !== cn && j !== cq && /總重量|規格/.test(c)) cw = j; });
+    return cn >= 0 && cq >= 0 ? { cn: cn, cq: cq, cw: cw } : null;
+  }
+  // Word: every row of every order table, in document order, with the cell that takes the amount.
+  function docxXml(buf) {
+    var cfb = XLSX.CFB.read(new Uint8Array(buf), { type: 'array' }), entry = null;
+    cfb.FullPaths.forEach(function (pth, i) { if (/(^|\/)word\/document\.xml$/.test(pth)) entry = cfb.FileIndex[i]; });
+    if (!entry) throw new Error('not docx');
+    var doc = new DOMParser().parseFromString(new TextDecoder('utf-8').decode(new Uint8Array(entry.content)), 'application/xml');
+    return { cfb: cfb, entry: entry, doc: doc };
+  }
+  function docxSlots(doc) {
+    var out = [];
+    (function walk(n) {
+      kids(n).forEach(function (c) {
+        if (c.localName === 'Fallback') return;
+        if (c.localName !== 'tbl') { walk(c); return; }
+        var trs = kids(c).filter(function (x) { return x.localName === 'tr'; }), cols = null;
+        trs.forEach(function (tr, ti) {
+          var tcs = kids(tr).filter(function (x) { return x.localName === 'tc'; }), txt = tcs.map(function (tc) { return text(directText(tc)); });
+          if (!cols) { if (ti < 6) cols = headerCols(txt); return; }
+          var nm = txt[cols.cn] || '';
+          if (!cleanName(nm) || !tcs[cols.cq]) return;
+          var it = formItem(nm, cols.cw >= 0 ? txt[cols.cw] : '');
+          it.cell = tcs[cols.cq]; it.nameCell = tcs[cols.cn]; it.old = txt[cols.cq] || '';
+          out.push(it);
+        });
+      });
+    })(doc.documentElement);
+    return out;
+  }
+  function setCellText(doc, tc, value, styleFrom) {
+    var ps = kids(tc).filter(function (x) { return x.localName === 'p'; }), p = ps[0];
+    if (!p) { p = doc.createElementNS(W_NS, 'w:p'); tc.appendChild(p); }
+    ps.slice(1).forEach(function (x) { tc.removeChild(x); });
+    kids(p).forEach(function (x) { if (x.localName !== 'pPr') p.removeChild(x); });
+    if (!value) return;
+    var r = doc.createElementNS(W_NS, 'w:r'), rpr = styleFrom && styleFrom.getElementsByTagNameNS(W_NS, 'rPr')[0];
+    if (rpr && rpr.parentNode.localName === 'r') r.appendChild(rpr.cloneNode(true));
+    var t = doc.createElementNS(W_NS, 'w:t');
+    t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+    t.textContent = value; r.appendChild(t); p.appendChild(r);
+  }
+  // Excel: rows of every sheet that has a name column and an amount column.
+  function xlsxSlots(wb) {
+    var out = [];
+    wb.SheetNames.forEach(function (sn) {
+      var ws = wb.Sheets[sn]; if (!ws['!ref']) return;
+      var rg = XLSX.utils.decode_range(ws['!ref']), aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' }), cols = null;
+      aoa.forEach(function (row, ri) {
+        if (!cols) { if (ri < 10) cols = headerCols(row); return; }
+        var nm = row[cols.cn] || '';
+        if (!cleanName(nm)) return;
+        var it = formItem(nm, cols.cw >= 0 ? row[cols.cw] : '');
+        it.sheet = sn; it.addr = XLSX.utils.encode_cell({ r: rg.s.r + ri, c: rg.s.c + cols.cq }); it.old = text(row[cols.cq]);
+        out.push(it);
+      });
+    });
+    return out;
+  }
+  function synOf(n) { for (var i = 0; i < SYN.length; i++) if (SYN[i].indexOf(n) >= 0) return SYN[i]; return [n]; }
+  function findGroup(map, name) {
+    var tries = [name, canon(name)].concat(synOf(name), synOf(canon(name)));
+    for (var i = 0; i < tries.length; i++) { var g = map['k:' + canon(tries[i])] || map['k:' + tries[i]]; if (g) return g; }
+    return null;
+  }
+  function fillValue(g, spec) {
+    if (g.gone) return { status: '不叫', text: '' };
+    if (g.zero) return { status: '已叫夠', text: '' };
+    var live = g.units.filter(function (t) { return t.hi > 0; }), seen = [], texts = [];
+    g.texts.forEach(function (x) { if (!x.missing && seen.indexOf(x.t) < 0) { seen.push(x.t); texts.push(x.t); } });
+    if (!live.length && !texts.length) return { status: '待填', text: '' };
+    var per = /(\d+(?:\.\d+)?)\s*(公斤|kg|公克|克|g|公升|毫升|ml|cc|l)\s*\/\s*([^\s,，、)]+)/i.exec(half(spec || ''));
+    if (per && live.length === 1 && !texts.length) {
+      var pa = parseAmount(per[1] + per[2]);
+      if (pa && sameKindU(pa.unit, live[0].unit)) return { status: '已填', text: Math.ceil(live[0].hi / pa.amount - 1e-9) + per[3] };
+    }
+    return { status: '已填', text: live.map(function (t) { return showQty([t.lo, t.hi], t.unit).replace(/,/g, '').replace(/ /g, ''); }).concat(texts).join('+') };
+  }
+  // What goes into each row of the form, and which needed items it covers.
+  function fillPlan() {
+    if (!form) return null;
+    var only = scopeSheets(), keepWu = wu; wu = fillWu;
+    try {
+      var map = {}, full = {}, allScope = only.length === needSheets().length;
+      mergedRows(false, only).forEach(function (g) { map['k:' + g.name] = g; });
+      mergedRows(false).forEach(function (g) { full['k:' + g.name] = g; });
+      var rows = form.items.map(function (it) {
+        var g = findGroup(map, it.name);
+        if (!g) return { it: it, status: findGroup(full, it.name) ? '不在這次範圍' : '這次不用叫', text: '' };
+        var v = fillValue(g, it.spec);
+        if (allScope && v.status === '已填' && state.mergedOv['k:' + g.name]) v.text = state.mergedOv['k:' + g.name];
+        return { it: it, g: g, status: v.status, text: v.text };
+      });
+      return { rows: rows, only: only };
+    } finally { wu = keepWu; }
+  }
+  // Runs fn with the items the form already covers taken out, so the regular export lists only what is left to order.
+  function withUnordered(fn) {
+    var plan = fillPlan(), done = {}, off = [], ov = state.mergedOv, ov2 = {};
+    if (plan) plan.rows.forEach(function (x) { if (x.g && x.status !== '待填') done['k:' + x.g.name] = true; });
+    state.sheets.forEach(function (s) {
+      if (s.minus || !plan || plan.only.indexOf(s) < 0) return;
+      s.rows.forEach(function (r) { if (r.on && done['k:' + r.name]) { off.push(r); r.on = false; } });
+    });
+    Object.keys(ov).forEach(function (k) { if (!done[k]) ov2[k] = ov[k]; });
+    state.mergedOv = ov2;
+    try { return fn(); } finally { off.forEach(function (r) { r.on = true; }); state.mergedOv = ov; }
+  }
+  function fillDownload() {
+    var plan = fillPlan(); if (!plan) return;
+    var name = form.name.replace(/(\.[^.]+)$/, '_已填$1'), n = 0;
+    var put = function (x) { return x.status === '已填' ? x.text : (fillClear ? '' : null); };
+    if (form.kind === 'docx') {
+      var d = docxXml(form.buf), slots = docxSlots(d.doc);
+      slots.forEach(function (sl, i) { var x = plan.rows[i], v = x && put(x); if (v !== null && v !== undefined) { setCellText(d.doc, sl.cell, v, sl.nameCell); if (v) n++; } });
+      var xml = new XMLSerializer().serializeToString(d.doc);
+      if (!/^<\?xml/.test(xml)) xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + xml;
+      var bytes = new TextEncoder().encode(xml);
+      d.entry.content = bytes; d.entry.size = bytes.length;
+      saveBytes(name, new Uint8Array(XLSX.CFB.write(d.cfb, { type: 'array', fileType: 'zip', compression: true })));
+    } else {
+      var wb = XLSX.read(form.buf, { type: 'array' }), xs = xlsxSlots(wb);
+      xs.forEach(function (sl, i) {
+        var x = plan.rows[i], v = x && put(x); if (v === null || v === undefined) return;
+        var ws = wb.Sheets[sl.sheet];
+        if (v) { ws[sl.addr] = { t: 's', v: v }; n++; } else delete ws[sl.addr];
+        var rg = XLSX.utils.decode_range(ws['!ref']), c = XLSX.utils.decode_cell(sl.addr);
+        rg.e.r = Math.max(rg.e.r, c.r); rg.e.c = Math.max(rg.e.c, c.c); ws['!ref'] = XLSX.utils.encode_range(rg);
+      });
+      saveWorkbook(wb, name);
+    }
+    toast('叫菜單填好 ' + n + ' 樣。');
+  }
+  function unorderedDownload() {
+    withUnordered(function () {
+      var wb = buildExport();
+      if (!wb.SheetNames.length) { toast('沒有未叫品項，全部都填進叫菜單了。'); return; }
+      saveWorkbook(wb, '未叫品項_' + today() + '.xlsx');
+    });
+  }
+  function renderFill() {
+    var cats = needSheets(), only = scopeSheets();
+    ['all', 'bake', 'veg', 'custom'].forEach(function (v) { $('fs' + { all: 'All', bake: 'Bake', veg: 'Veg', custom: 'Custom' }[v]).checked = fillScope === v; });
+    $('fillCats').innerHTML = cats.length ? '<span>這次會填的類別：</span>' + cats.map(function (s, i) {
+      return '<label for="fc' + i + '"><input type="checkbox" id="fc' + i + '" data-cat="' + esc(s.name) + '"' + (only.indexOf(s) >= 0 ? ' checked' : '') + '> ' + esc(s.name) + '</label>';
+    }).join('') : '';
+    $('fillWu').value = fillWu; $('fillClear').checked = fillClear;
+    $('formName').textContent = formErr || (form ? '叫菜單：' + form.name + '（表上 ' + form.items.length + ' 樣）' : '還沒放叫菜單。');
+    $('fillGo').disabled = !form; $('unorderedGo').disabled = !form;
+    var plan = fillPlan();
+    if (!plan) { $('fillCount').textContent = ''; $('fillPreview').innerHTML = ''; return; }
+    var cnt = {};
+    plan.rows.forEach(function (x) { cnt[x.status] = (cnt[x.status] || 0) + 1; });
+    var left = withUnordered(function () { return mergedOut().length; });
+    $('fillCount').textContent = '填好 ' + (cnt['已填'] || 0) + ' 樣' + (cnt['已叫夠'] ? '、已叫夠 ' + cnt['已叫夠'] : '') + (cnt['待填'] ? '、待填 ' + cnt['待填'] : '')
+      + '，未叫品項 ' + left + ' 樣';
+    var warn = !only.length ? '<div class="notice">' + (fillScope === 'bake' ? '目前沒有烘焙類別（類別名稱要有「烘焙、西點、甜點、麵包、蛋糕」其中一個）。' : '這次沒有選到任何類別。') + '</div>' : '';
+    var keep = wu; wu = fillWu;
+    var body = plan.rows.map(function (x) {
+      var cls = x.status === '已填' ? 'ok' : x.status === '待填' ? 'warn' : '';
+      return '<tr data-name="' + esc(x.it.name) + '"><td class="l">' + esc(x.it.name) + (x.it.spec ? '<span class="unit">（' + esc(x.it.spec) + '）</span>' : '') + '</td>'
+        + '<td class="num total">' + esc(x.text || (x.status === '已填' ? '' : fillClear || !x.it.old ? '' : x.it.old + '（保留原本的）')) + '</td>'
+        + '<td class="l"><span class="st ' + cls + '">' + esc(x.status === '待填' ? '啊吧啊算不出來' : x.status) + '</span>' + (x.g && x.g.name !== x.it.name ? ' <span class="unit">對到「' + esc(x.g.name) + '」</span>' : '') + '</td></tr>';
+    }).join('');
+    wu = keep;
+    $('fillPreview').innerHTML = warn + '<div class="table-box"><table><thead><tr><th class="l">叫菜單上的品項</th><th>會填入</th><th class="l">狀態</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+  }
+  function b64(buf) { var u = new Uint8Array(buf), s = '', k = 0x8000; for (var i = 0; i < u.length; i += k) s += String.fromCharCode.apply(null, u.subarray(i, i + k)); return btoa(s); }
+  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+  function loadForm(name, buf, keep) {
+    try {
+      var kind = /\.docx$/i.test(name) ? 'docx' : /\.xlsx$/i.test(name) ? 'xlsx' : '';
+      if (!kind) { formErr = '「' + name + '」不是 .docx 或 .xlsx 檔。舊版 .doc／.xls 請先另存成新格式。'; return; }
+      var items = (kind === 'docx' ? docxSlots(docxXml(buf).doc) : xlsxSlots(XLSX.read(buf, { type: 'array' }))).map(function (x) { return { name: x.name, spec: x.spec, old: x.old }; });
+      if (!items.length) { formErr = '「' + name + '」裡找不到叫菜單的表格。表格第一列要有「材料／項目／品名」和「送貨量／數量」兩欄。'; return; }
+      form = { name: name, kind: kind, buf: buf, items: items }; formErr = '';
+      if (keep !== false && buf.byteLength < 1500000) lsSet(K.form, { name: name, b64: b64(buf) });
+    } catch (err) { formErr = '「' + name + '」打不開，請確認是 .docx 或 .xlsx 檔。'; }
+  }
+  function handleForm(file) {
+    if (!file) return;
+    if (typeof XLSX === 'undefined') { formErr = '讀取檔案的元件沒有載入，請確認網路後重新整理頁面。'; renderFill(); return; }
+    file.arrayBuffer().then(function (buf) { loadForm(file.name, buf); renderFill(); if (form) toast('已讀到叫菜單「' + file.name + '」。'); });
+  }
+  $('formFile').addEventListener('change', function (e) { handleForm(e.target.files[0]); e.target.value = ''; });
+  $('formPick').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('formFile').click(); } });
+  $('fillStep').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.name === 'fillScope') { fillScope = t.value; lsSet(K.fillScope, fillScope); }
+    else if (t.hasAttribute('data-cat')) {
+      if (fillScope !== 'custom') { needSheets().forEach(function (s) { fillPick['k:' + s.name] = scopeSheets().indexOf(s) >= 0; }); fillScope = 'custom'; lsSet(K.fillScope, fillScope); }
+      fillPick['k:' + t.getAttribute('data-cat')] = t.checked; lsSet(K.fillPick, fillPick);
+    } else if (t.id === 'fillWu') { fillWu = t.value; lsSet(K.fillWu, fillWu); }
+    else if (t.id === 'fillClear') { fillClear = t.checked; lsSet(K.fillClear, fillClear); }
+    else return;
+    renderFill();
+  });
+  $('fillGo').addEventListener('click', fillDownload);
+  $('unorderedGo').addEventListener('click', unorderedDownload);
+  (function () { var f = lsGet(K.form, null); if (f && f.name && f.b64 && typeof XLSX !== 'undefined') { try { loadForm(f.name, unb64(f.b64), false); } catch (e) {} } })();
+
   var drop = $('drop');
   ['dragenter', 'dragover'].forEach(function (ev) {
-    document.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+    document.addEventListener(ev, function (e) {
+      e.preventDefault();
+      var inForm = !!(e.target && e.target.closest && e.target.closest('#fillDrop'));
+      $('fillDrop').classList.toggle('over', inForm); drop.classList.toggle('over', !inForm);
+    });
   });
   ['dragleave', 'drop'].forEach(function (ev) {
-    document.addEventListener(ev, function (e) { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) drop.classList.remove('over'); });
+    document.addEventListener(ev, function (e) { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) { drop.classList.remove('over'); $('fillDrop').classList.remove('over'); } });
   });
-  document.addEventListener('drop', function (e) { if (e.dataTransfer) handleFiles(e.dataTransfer.files); });
+  document.addEventListener('drop', function (e) {
+    if (!e.dataTransfer) return;
+    if (e.target && e.target.closest && e.target.closest('#fillDrop')) handleForm(e.dataTransfer.files[0]);
+    else handleFiles(e.dataTransfer.files);
+  });
   $('file').addEventListener('change', function (e) { handleFiles(e.target.files); e.target.value = ''; });
   $('pick').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
 
